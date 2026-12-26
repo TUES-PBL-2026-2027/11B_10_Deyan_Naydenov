@@ -7,6 +7,7 @@ import com.pbl.fridgeguard.domain.ReadingSource;
 import com.pbl.fridgeguard.infrastructure.persistence.InMemoryApplianceRepository;
 import com.pbl.fridgeguard.infrastructure.persistence.InMemoryReadingRepository;
 import org.junit.jupiter.api.Test;
+import com.pbl.fridgeguard.infrastructure.persistence.InMemoryAlertRepository;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -22,8 +23,9 @@ class ReadingServiceTest {
 
     private final InMemoryApplianceRepository appliances = new InMemoryApplianceRepository();
     private final InMemoryReadingRepository readings = new InMemoryReadingRepository();
-    private final ReadingService service = new ReadingService(appliances, readings, CLOCK);
-
+    private final AlertService alertService =
+            new AlertService(readings, new InMemoryAlertRepository(), CLOCK);
+    private final ReadingService service = new ReadingService(appliances, readings, alertService, CLOCK);
     @Test
     void record_unknownAppliance_throws() {
         assertThrows(ApplianceNotFoundException.class,
