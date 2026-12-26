@@ -1,6 +1,8 @@
 package com.pbl.fridgeguard.domain;
 
 import java.util.Objects;
+import com.pbl.fridgeguard.domain.rule.RuleFactory;
+import com.pbl.fridgeguard.domain.rule.TemperatureRule;
 
 public class Appliance {
 
@@ -39,4 +41,5 @@ public class Appliance {
     public String getName() { return name; }
     public String getLocation() { return location; }
     public ApplianceType getType() { return type; }
+    public TemperatureRule rule() { return RuleFactory.forType(type); }
 }
