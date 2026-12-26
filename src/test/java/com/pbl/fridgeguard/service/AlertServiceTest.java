@@ -4,6 +4,8 @@ import com.pbl.fridgeguard.domain.*;
 import com.pbl.fridgeguard.infrastructure.persistence.InMemoryAlertRepository;
 import com.pbl.fridgeguard.infrastructure.persistence.InMemoryApplianceRepository;
 import com.pbl.fridgeguard.infrastructure.persistence.InMemoryReadingRepository;
+import com.pbl.fridgeguard.service.alert.AlertPublisher;
+import com.pbl.fridgeguard.support.RecordingAlertListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,9 +25,10 @@ class AlertServiceTest {
     private static final String WARM = "6";
     private static final String NORMAL = "3";
 
+    private final RecordingAlertListener listener = new RecordingAlertListener();
     private final InMemoryReadingRepository readings = new InMemoryReadingRepository();
-    private final AlertService alertService =
-            new AlertService(readings, new InMemoryAlertRepository(), CLOCK);
+    private final AlertService alertService = new AlertService(readings, new InMemoryAlertRepository(),
+            new AlertPublisher(List.of(listener)), CLOCK);
 
     private Appliance fridge;
     private Instant time;
@@ -73,5 +77,13 @@ class AlertServiceTest {
         record(WARM);
         record(WARM);
         assertTrue(record(WARM).isEmpty());
+    }
+
+    @Test
+    void onReading_threeConsecutiveViolations_notifiesListeners() {
+        record(WARM);
+        record(WARM);
+        record(WARM);
+        assertEquals(1, listener.received().size());
     }
 }

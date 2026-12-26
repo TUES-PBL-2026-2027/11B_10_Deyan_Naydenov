@@ -6,6 +6,7 @@ import com.pbl.fridgeguard.domain.Reading;
 import com.pbl.fridgeguard.domain.port.AlertRepository;
 import com.pbl.fridgeguard.domain.port.ReadingRepository;
 import com.pbl.fridgeguard.domain.rule.TemperatureRule;
+import com.pbl.fridgeguard.service.alert.AlertPublisher;
 
 import java.time.Clock;
 import java.util.List;
@@ -18,11 +19,14 @@ public class AlertService {
 
     private final ReadingRepository readings;
     private final AlertRepository alerts;
+    private final AlertPublisher publisher;
     private final Clock clock;
 
-    public AlertService(ReadingRepository readings, AlertRepository alerts, Clock clock) {
+    public AlertService(ReadingRepository readings, AlertRepository alerts,
+                        AlertPublisher publisher, Clock clock) {
         this.readings = readings;
         this.alerts = alerts;
+        this.publisher = publisher;
         this.clock = clock;
     }
 
@@ -34,6 +38,7 @@ public class AlertService {
             return Optional.empty();
         }
         Alert alert = alerts.save(Alert.open(appliance.getId(), reading.id(), clock.instant()));
+        publisher.publish(alert);
         return Optional.of(alert);
     }
 
