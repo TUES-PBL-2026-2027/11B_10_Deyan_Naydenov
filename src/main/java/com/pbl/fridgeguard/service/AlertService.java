@@ -48,4 +48,9 @@ public class AlertService {
         return latest.size() == VIOLATION_STREAK
                 && latest.stream().allMatch(r -> rule.isViolated(r.celsius()));
     }
+
+    public Alert resolve(long alertId, String correctiveAction) {
+        Alert alert = alerts.findById(alertId).orElseThrow(() -> new AlertNotFoundException(alertId));
+        return alerts.save(alert.resolve(correctiveAction, clock.instant()));
+    }
 }

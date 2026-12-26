@@ -86,4 +86,20 @@ class AlertServiceTest {
         record(WARM);
         assertEquals(1, listener.received().size());
     }
+
+    @Test
+    void resolve_unknownAlert_throws() {
+        assertThrows(AlertNotFoundException.class, () -> alertService.resolve(99, "Действие"));
+    }
+
+    @Test
+    void resolve_openAlert_allowsNewAlertLater() {
+        record(WARM);
+        record(WARM);
+        Alert alert = record(WARM).orElseThrow();
+
+        alertService.resolve(alert.getId(), "Затворена врата");
+
+        assertTrue(record(WARM).isPresent());
+    }
 }

@@ -36,6 +36,18 @@ public class Alert {
         return status == AlertStatus.OPEN;
     }
 
+    public Alert resolve(String action, Instant at) {
+        if (!isOpen()) {
+            throw new IllegalStateException("Alert " + id + " is already resolved");
+        }
+        // HACCP requires a recorded corrective action before an alert is closed
+        if (action == null || action.isBlank()) {
+            throw new IllegalArgumentException("correctiveAction must not be blank");
+        }
+        Objects.requireNonNull(at, "resolvedAt must not be null");
+        return new Alert(id, applianceId, triggerReadingId, AlertStatus.RESOLVED, openedAt, at, action.trim());
+    }
+
     public Long getId() { return id; }
     public long getApplianceId() { return applianceId; }
     public long getTriggerReadingId() { return triggerReadingId; }
