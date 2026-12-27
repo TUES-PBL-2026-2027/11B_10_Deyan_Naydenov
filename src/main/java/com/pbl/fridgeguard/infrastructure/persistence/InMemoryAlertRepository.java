@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
+import java.time.Instant;
 
 public class InMemoryAlertRepository implements AlertRepository {
 
@@ -30,5 +31,13 @@ public class InMemoryAlertRepository implements AlertRepository {
         return store.values().stream()
                 .filter(a -> a.getApplianceId() == applianceId && a.isOpen())
                 .findFirst();
+    }
+
+    @Override
+    public long countOpenedBetween(long applianceId, Instant from, Instant to) {
+        return store.values().stream()
+                .filter(a -> a.getApplianceId() == applianceId)
+                .filter(a -> !a.getOpenedAt().isBefore(from) && a.getOpenedAt().isBefore(to))
+                .count();
     }
 }

@@ -3,6 +3,7 @@ package com.pbl.fridgeguard.infrastructure.persistence;
 import com.pbl.fridgeguard.domain.Reading;
 import com.pbl.fridgeguard.domain.port.ReadingRepository;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -28,6 +29,14 @@ public class InMemoryReadingRepository implements ReadingRepository {
                 .filter(r -> r.applianceId() == applianceId)
                 .sorted(Comparator.comparing(Reading::takenAt).reversed())
                 .limit(limit)
+                .toList();
+    }
+
+    @Override
+    public List<Reading> findByApplianceIdBetween(long applianceId, Instant from, Instant to) {
+        return store.stream()
+                .filter(r -> r.applianceId() == applianceId)
+                .filter(r -> !r.takenAt().isBefore(from) && r.takenAt().isBefore(to))
                 .toList();
     }
 }
